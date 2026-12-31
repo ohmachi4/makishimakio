@@ -102,13 +102,25 @@ let mode='title',stage=1,lives=CFG.lives,fans=0,got=0,time=0,shake=0,wait=0,resu
 let map,items,bombs,flames,mobs,bits,texts,hidden,seen,goal,home,dist,distKey,P,last=0,viewW=13,viewH=9,cam={x:0,y:0};
 
 // ===== 音 =====
-let ac,sound=true;
+let ac,out,sound=true;
+// タップやキー操作のたびに音を起こす（iPhoneはマナーモードや、着信・画面切り替えのあとで止まるため）
+function wake(){
+  try{
+    if(navigator.audioSession)navigator.audioSession.type='playback';
+    if(!ac){
+      ac=new(window.AudioContext||window.webkitAudioContext)();
+      const c=ac.createDynamicsCompressor();out=ac.createGain();out.gain.value=2.4;out.connect(c).connect(ac.destination);
+    }
+    if(ac.state!=='running')ac.resume()?.catch?.(()=>{});
+  }catch{}
+}
+for(const e of['pointerup','touchend','click','keydown'])addEventListener(e,wake,true);
 function tone(f,to,len,type='square',vol=.08,after=0){
   if(!ac||!sound)return;
   const t=ac.currentTime+after,o=ac.createOscillator(),v=ac.createGain();
   o.type=type;o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(to,t+len);
   v.gain.setValueAtTime(vol,t);v.gain.exponentialRampToValueAtTime(.001,t+len);
-  o.connect(v).connect(ac.destination);o.start(t);o.stop(t+len);
+  o.connect(v).connect(out);o.start(t);o.stop(t+len);
 }
 const tune=(a,gap=.12)=>a.forEach((f,i)=>tone(f,f,.22,'triangle',.16,i*gap));
 function boom(){
@@ -116,7 +128,7 @@ function boom(){
   const n=ac.sampleRate*.45|0,b=ac.createBuffer(1,n,ac.sampleRate),d=b.getChannelData(0);
   for(let i=0;i<n;i++)d[i]=(R()*2-1)*(1-i/n)**2;
   const s=ac.createBufferSource(),f=ac.createBiquadFilter(),v=ac.createGain();
-  f.type='lowpass';f.frequency.value=900;v.gain.value=.35;s.buffer=b;s.connect(f).connect(v).connect(ac.destination);s.start();
+  f.type='lowpass';f.frequency.value=900;v.gain.value=.35;s.buffer=b;s.connect(f).connect(v).connect(out);s.start();
   tone(120,35,.4,'sine',.3);
 }
 
@@ -464,7 +476,7 @@ function portrait(who){
   g.setTransform(z,0,0,z,112,who==='hero'?142:who==='loan'?134:112);who==='hero'?hero(1,false,true):foe(who,1,0);g=m;
 }
 function go(){
-  try{ac??=new AudioContext();ac.resume()}catch{}
+  wake();tune([523,659,784],.09);
   $('go').blur();
   if(mode==='end'||mode==='title'&&!resumed){newGame();intro();return}
   if(mode==='title'){resumed=false;intro(results.at(-1));return}
@@ -476,7 +488,7 @@ function pause(){
 }
 $('go').onclick=go;
 $('pause').onclick=e=>{pause();e.currentTarget.blur()};
-$('snd').onclick=e=>{sound=!sound;e.currentTarget.textContent=sound?'音 オン':'音 オフ';e.currentTarget.setAttribute('aria-pressed',sound);e.currentTarget.blur()};
+$('snd').onclick=e=>{sound=!sound;if(sound)tune([659,880],.09);e.currentTarget.textContent=sound?'音 オン':'音 オフ';e.currentTarget.setAttribute('aria-pressed',sound);e.currentTarget.blur()};
 const KEY={ArrowUp:0,KeyW:0,ArrowDown:1,KeyS:1,ArrowLeft:2,KeyA:2,ArrowRight:3,KeyD:3};
 addEventListener('keydown',e=>{
   if(e.metaKey||e.ctrlKey||e.altKey)return;
