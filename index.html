@@ -211,10 +211,10 @@ function drop(){
   if(bombAt(x,y)||flames.has(K(x,y)))return;
   bombs.push({x,y,t:CFG.fuse,r:P.power});tone(300,180,.09);
 }
-const TSUKKOMI=['なんでやねん！','もうええわ！','知らんけど！'];
+const TSUKKOMI=['まきまきマッチョ！'];
 function blast(b){
   const i=bombs.indexOf(b);if(i<0)return;
-  bombs.splice(i,1);boom();shake=.25;if(!P.dead)say(b.x,b.y,pick(TSUKKOMI),16,.8);
+  bombs.splice(i,1);boom();shake=.25;if(!P.dead)say(b.x,b.y,pick(TSUKKOMI),20,1.2);
   const put=(x,y)=>{
     const k=K(x,y);flames.set(k,CFG.flame);
     if(map[k]===2){map[k]=0;distKey=-1;puff(x,y,'#f3e3c2',9);if(hidden.has(k))items.set(k,{t:hidden.get(k),born:time});return true}
@@ -534,7 +534,7 @@ function start(d){
   else show('売れるまで迷路','主人公は売れない芸人\n「本気プリプリボンバーまきしまきお」。\n3ステージ中2つクリアで合格。負けても次へ。\nネタ帳：爆弾の威力アップ。3冊でゴールが開く\nトーク力・演技力・平場力：足が速くなる','まきしまきお、出発','hero');
   requestAnimationFrame(loop);
   // 絵の中で使う文字を先に読み込む
-  const used=JSON.stringify([FOE,STAGES,SKILL])+'置数威力弾速クリアアップゴール!?！/〜人0123456789万台目完済支払ネタ爆笑範囲冊開売進出自なんでやねどいもうええわ知らけ帳足速度ローンお疲れピーポー';
+  const used=JSON.stringify([FOE,STAGES,SKILL])+'置数威力弾速クリアアップゴール!?！/〜人0123456789万台目完済支払ネタ爆笑範囲冊開売進出自なんでやねどいもうええわ知らけ帳足速度ローンお疲れピーポーまきマッチョ';
   document.fonts?.load('20px "Dela Gothic One"',used).catch(()=>{}).then(()=>{if(mode==='title')show($('oh').textContent,$('op').textContent,$('go').textContent,'hero')});
 }
 const hot=window.claude?.hot;
