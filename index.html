@@ -46,9 +46,11 @@ canvas{display:block;border-radius:9px}
 #vs[hidden],#lob[hidden],#sh[hidden]{display:none}
 #lob{display:grid;gap:14px;justify-items:center;margin:8px 0}
 #lob button,#sh{font-size:17px;min-height:50px}
-#jn{display:flex;gap:8px}
-#code{font:inherit;font-weight:800;font-size:18px;width:9em;text-align:center;border:0;border-radius:12px;padding:0 10px;background:#fff;color:#2a0d12;user-select:text;-webkit-user-select:text}
-#code:focus-visible{outline:3px solid #ffd23c;outline-offset:2px}
+#jn,#lf{display:flex;gap:8px}
+#lf{margin:8px 0}#lf[hidden]{display:none}#lcode{-webkit-text-security:disc}
+#lv{background:#1f5fa8;box-shadow:0 4px 0 #0f3566}
+#code,#lcode{font:inherit;font-weight:800;font-size:18px;width:9em;text-align:center;border:0;border-radius:12px;padding:0 10px;background:#fff;color:#2a0d12;user-select:text;-webkit-user-select:text}
+#code:focus-visible,#lcode:focus-visible{outline:3px solid #ffd23c;outline-offset:2px}
 #vhud{display:none}.vs #shud{display:none}.vs #vhud{display:flex}
 #hint{margin:0;text-align:center;font-size:14px}
 #pad{display:none;justify-content:space-between;align-items:center;width:100%;max-width:520px;margin:0 auto;padding-bottom:6px}
@@ -59,6 +61,13 @@ canvas{display:block;border-radius:9px}
 @media(pointer:coarse){#pad{display:flex}#hint{display:none}}
 @media(pointer:coarse) and (orientation:landscape) and (max-height:520px){
   #pad{position:fixed;inset:auto 0 8px;max-width:none;padding:0 16px;pointer-events:none}#pad>*{pointer-events:auto}#cross{width:130px;height:130px}#fire{width:96px;height:96px}}
+#lhud{display:none}
+.live.vs #lhud{display:flex;flex:1;align-items:center;justify-content:center;gap:clamp(8px,2vw,28px);font:400 clamp(15px,2.6vw,40px)/1.1 "Dela Gothic One",sans-serif}
+.live.vs #lhud img{height:clamp(44px,9vh,96px)}
+.live.vs #lhud b{font-weight:400;font-size:1.5em;color:#b3122b;white-space:nowrap}
+.live.vs #lhud span{flex:1}.live.vs #lhud span:first-child{text-align:right}
+.live #over h2{font-size:clamp(40px,13vh,130px)}.live #over p{font-size:clamp(18px,5vh,48px);max-width:none}.live #pic{width:30vh;height:30vh}
+.live.vs h1,.live.vs #vhud,.live #hint,.live #pad{display:none!important}.live header{max-width:none;flex-wrap:nowrap}
 </style>
 </head>
 <body>
@@ -77,10 +86,11 @@ canvas{display:block;border-radius:9px}
     <div><dt>相手</dt><dd id="v3"></dd></div>
     <div><dt>爆弾</dt><dd id="v4"></dd></div>
   </dl>
+  <div id="lhud"><span>まきしまきお</span><img id="l1" alt=""><b id="l2"></b><img id="l3" alt=""><span>モチダ・ポ・ソフィー</span></div>
   <div class="tools"><button id="pause">一時停止</button><button id="snd" aria-pressed="true">音 オン</button></div>
 </header>
 <main><div id="box"><canvas id="cv" aria-label="ゲーム画面"></canvas></div>
-  <div id="over"><div><canvas id="pic" width="224" height="224" aria-hidden="true"></canvas><h2 id="oh"></h2><canvas id="road" width="960" height="250" aria-hidden="true" hidden></canvas><p id="op"></p><div id="lob" hidden><button id="mk">対戦部屋を作る</button><form id="jn"><input id="code" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="合言葉4けた" aria-label="合言葉 4けた"><button>入る</button></form></div><button id="sh" hidden>招待リンクを送る</button><div id="acts"><button id="go"></button><button id="vs" hidden>2人で対戦</button></div></div></div></main>
+  <div id="over"><div><canvas id="pic" width="224" height="224" aria-hidden="true"></canvas><h2 id="oh"></h2><canvas id="road" width="960" height="250" aria-hidden="true" hidden></canvas><p id="op"></p><div id="lob" hidden><button id="mk">対戦部屋を作る</button><form id="jn"><input id="code" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="合言葉4けた" aria-label="合言葉 4けた"><button>入る</button></form><button id="lv">大画面に映す（ライブ用）</button></div><form id="lf" hidden><input id="lcode" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="合言葉4けた" aria-label="合言葉 4けた"><button>映す</button></form><button id="sh" hidden>招待リンクを送る</button><div id="acts"><button id="go"></button><button id="vs" hidden>2人で対戦</button></div></div></div></main>
 <p id="hint">矢印キー / WASD で移動、スペースでネタ爆弾、P で一時停止</p>
 <div id="pad">
   <div id="cross" role="group" aria-label="移動"><svg viewBox="0 0 156 156" fill="#fff"><path d="M78 14l18 26H60zM78 142l18-26H60zM14 78l26-18v36zM142 78l-26-18v36z"/></svg></div>
@@ -319,7 +329,7 @@ function intro(win){
   show(S.round,`${p?win?`${p.round}、クリア！\n`:`${p.round}は敗退。次へ挑戦！\n`:''}${f?`新しい敵：${f.name}\n${f.about}\n`:''}スマホのローン：${S.loans===8?'1台目から8台目まで全部':`1〜${S.loans}台目`}`,'挑戦する',S.fresh||'hero',stage);
 }
 function hud(){
-  if(VS){for(const[i,v]of[['v1',Math.min(3,VS.score[0]+VS.score[1]+(VS.out&&VS.out.w>=0?0:1))+'本目'],['v2',VS.score[mine()]+'勝'],['v3',VS.score[1-mine()]+'勝'],['v4','威力'+P.power]])if($(i).textContent!==v)$(i).textContent=v;return}
+  if(VS){for(const[i,v]of[['l2',VS.score[0]+' - '+VS.score[1]],['v1',Math.min(3,VS.score[0]+VS.score[1]+(VS.out&&VS.out.w>=0?0:1))+'本目'],['v2',VS.score[mine()]+'勝'],['v3',VS.score[1-mine()]+'勝'],['v4','威力'+P.power]])if($(i).textContent!==v)$(i).textContent=v;return}
   for(const[i,v]of[['st',stage+'/'+STAGES.length],['li',lives],['wn',wins()+'/'+CFG.pass],['bk',got+'/'+CFG.books],['sc',num(fans)+'人']])if($(i).textContent!==''+v)$(i).textContent=v;
 }
 
@@ -346,20 +356,21 @@ function connect(){
   ws.onopen=()=>v.raw('phx_join',{config:{broadcast:{self:false,ack:false},presence:{key:''},private:false}});
   ws.onmessage=e=>{
     if(VS!==v||v.ws!==ws)return;const m=JSON.parse(e.data);if(m.topic!==topic)return;
-    if(m.event==='phx_reply'&&!v.on){if(m.payload.status!=='ok')return ws.close();v.on=true;v.tries=0;tell(v.host?(v.opp?'':'ask'):'hello')}
+    if(m.event==='phx_reply'&&!v.on){if(m.payload.status!=='ok')return ws.close();v.on=true;v.tries=0;tell(v.view?'watch':v.host?(v.opp?'':'ask'):'hello')}
     else if(m.event==='phx_error'||m.event==='phx_close')ws.close();
     else if(m.event==='broadcast')hear(m.payload.payload||{});
   };
   ws.onclose=again;
 }
 function tell(t,d){if(t&&VS?.on)VS.raw('broadcast',{type:'broadcast',event:'m',payload:{t,f:VS.id,...d}})}
-function open2p(host,code){
+function open2p(host,code,view=false){
   wake();
-  VS={host,code,id:Math.random().toString(36).slice(2,10),opp:'',ref:0,tries:0,n:0,score:[0,0],ev:[],es:0,seen:0,cd:0,out:null,tx:0,rx:performance.now(),born:performance.now(),bq:[0,0,0],gq:0,again:false,oppAgain:false};
+  VS={host,code,view,id:Math.random().toString(36).slice(2,10),opp:'',ref:0,tries:0,n:0,score:[0,0],ev:[],es:0,seen:0,cd:0,out:null,tx:0,rx:performance.now(),born:performance.now(),bq:[0,0,0],gq:0,again:false,oppAgain:false};
   connect();const v=VS;let i=0;
   v.timer=setInterval(()=>{                 // 1秒ごとの見回り
     if(++i%20===0)v.raw?.('heartbeat',{},'phoenix');
     const now=performance.now();
+    if(v.view){v.lag=!!v.opp&&now-v.rx>2500;if(!v.opp||v.lag)tell('watch');return}
     if(!v.opp){if(!v.host){tell('hello');if(now-v.born>7000)$('op').textContent=`合言葉「${v.code}」の部屋を探しています。\n見つからないときは、数字を確かめてください。`}return}
     v.lag=now-v.rx>2500;if(now-v.rx>20000)leave('相手との通信が切れました。');
   },1000);
@@ -367,13 +378,15 @@ function open2p(host,code){
 }
 function leave(msg){
   const v=VS;if(!v)return;
-  if(v.opp)tell('bye');clearInterval(v.timer);VS=Q=null;setTimeout(()=>v.ws?.close(),150);
-  held.length=0;document.body.classList.remove('vs');$('pause').textContent='一時停止';mode='title';resumed=false;newGame();
+  if(v.opp&&!v.view)tell('bye');clearInterval(v.timer);VS=Q=null;setTimeout(()=>v.ws?.close(),150);
+  held.length=0;document.body.classList.remove('vs','live');if(v.view&&document.fullscreenElement)document.exitFullscreen().catch(()=>{});$('pause').textContent='一時停止';mode='title';resumed=false;newGame();
   if(msg)lobby(msg);else title();
 }
 function hear(m){
   const v=VS;if(!m.f||m.to&&m.to!==v.id)return;
+  if(v.view)return hearLive(m);
   if(v.host){
+    if(m.t==='watch')return v.opp&&v.pack?tell('round',v.pack):0;
     if(m.t==='ask')return tell('taken',{to:m.f});
     if(m.t==='taken'&&!v.opp){v.code=newCode();const w=v.ws;connect();w.close();return room()}
     if(m.t==='hello'){
@@ -401,7 +414,7 @@ function vsRound(){
   const v=VS;if(v.score.includes(2)){v.score=[0,0]}
   v.n++;v.k=v.score[0]+v.score[1];P={sp:CFG.playerSpeed,power:2,max:1};Q={sp:CFG.playerSpeed,power:2,max:1};
   build();Object.assign(Q,mover(W-2,H-2,Q.sp),{rx:W-2,ry:H-2,dead:false});v.gq=0;v.uid=0;for(const m of mobs)m.u=++v.uid;
-  v.pack={n:v.n,k:v.k,map:map.join(''),sc:v.score};vsReady();
+  v.pack={n:v.n,k:v.k,map:map.join(''),sc:v.score,g:v.opp};vsReady();
   tell('round',v.pack);
 }
 function vsEnter(m){                        // 参加した人：受け取った迷路を組み立てる
@@ -413,7 +426,7 @@ function vsEnter(m){                        // 参加した人：受け取った
 function vsReady(){
   const v=VS;Object.assign(v,{cd:3.5,out:null,fin:0,end:0,clock:0,rush:0,spawn:0,again:false,oppAgain:false,tx:0,why:0,beep:4});
   P.safe=1.5;held.length=0;wait=0;cam.x=Math.max(0,Math.min(W-viewW,P.x+.5-viewW/2));cam.y=Math.max(0,Math.min(H-viewH,P.y+.5-viewH/2));for(let k=0;k<W*H;k++)seen.add(k);
-  document.body.classList.add('vs');$('pause').textContent='やめる';mode='vs';$('over').hidden=true;document.activeElement?.blur?.();hud();
+  document.body.classList.add('vs');$('pause').textContent=v.view?'おわる':'やめる';mode='vs';$('over').hidden=true;document.activeElement?.blur?.();hud();
 }
 function plant(x,y,o,e){                    // 爆弾を置く（o: 0 部屋の主, 1 参加した人）
   if(e.dead||VS.cd>0||VS.out||wall(x,y)||bombAt(x,y)||flames.has(K(x,y))||bombs.filter(b=>b.o===o).length>=e.max)return false;
@@ -430,6 +443,7 @@ function vsDie(e,why){
   e.dead=true;shake=.5;boom();texts=[];say(e.x,e.y-.5,'お疲れピーポー！',26,1.6);if(why!==1)say(e.x,e.y+1.5,why,17,1.6);
   for(const[c,n,s]of[['#ffd23c',22,5],['#ff6a1f',18,4],['#fff',12,3]])puff(e.x,e.y,c,n,s);
   if(e===P){VS.why=why;VS.tx=0}
+  VS.fell={who:e===P?mine():1-mine(),at:time};
 }
 function vsGrab(e){
   const x=Math.round(e.x),y=Math.round(e.y),k=K(x,y),it=items.get(k);if(!it||e.dead)return;
@@ -440,7 +454,7 @@ function vsGrab(e){
 }
 function vsOut(w){                          // 1本の勝敗が決まった（w: 0 主, 1 参加者, -1 引き分け）
   const v=VS;v.out={w};v.end=2.6;v.tx=0;held.length=0;FX.hush();
-  v.msg=w<0?'引き分け！':w===mine()?'1本とった！':'1本とられた…';tune(w===mine()?[523,659,784,1047]:[392,330,262]);hud();
+  v.msg=w<0?'引き分け！':v.view?NAME[w]+'、1本！':w===mine()?'1本とった！':'1本とられた…';tune(w===mine()||v.view&&w>=0?[523,659,784,1047]:[392,330,262]);hud();
 }
 function vsStep(dt){
   const v=VS;
@@ -450,7 +464,8 @@ function vsStep(dt){
   const live=v.cd<=0&&!v.out,ease=Math.min(1,dt*13);
   if(live)v.clock+=dt;
   for(const[k,t]of flames)t-dt<=0?flames.delete(k):flames.set(k,t-dt);
-  if(live&&!P.dead){P.safe=Math.max(0,P.safe-dt);walk(dt)}else P.moving=false;
+  if(v.view){P.x+=(P.rx-P.x)*ease;P.y+=(P.ry-P.y)*ease}
+  else if(live&&!P.dead){P.safe=Math.max(0,P.safe-dt);walk(dt)}else P.moving=false;
   Q.x+=(Q.rx-Q.x)*ease;Q.y+=(Q.ry-Q.y)*ease;
   if(v.host){
     const pk=P.dead+','+Q.dead+','+K(Math.round(P.x),Math.round(P.y))+','+K(Math.round(Q.x),Math.round(Q.y));
@@ -473,7 +488,7 @@ function vsStep(dt){
     for(const b of bombs)b.t=Math.max(.02,b.t-dt);
     for(const m of mobs){m.x+=(m.rx-m.x)*ease;m.y+=(m.ry-m.y)*ease}
   }
-  if(live&&!P.dead&&P.safe<=0){
+  if(live&&!v.view&&!P.dead&&P.safe<=0){
     if(flames.has(K(Math.round(P.x),Math.round(P.y))))vsDie(P,1);
     else{const m=mobs.find(m=>Math.hypot(m.x-P.x,m.y-P.y)<.6);if(m)vsDie(P,m.no?m.no+'台目の支払いです':m.k.hit)}
   }
@@ -483,7 +498,7 @@ function vsStep(dt){
   if(v.out&&v.end>0&&(v.end-=dt)<=0){if(v.score.includes(2))vsEnd();else if(v.host)vsRound()}
 }
 function vsSend(){
-  const v=VS;if(!v.opp||!v.on)return;
+  const v=VS;if(!v.opp||!v.on||v.view)return;
   if(!v.host)return tell('p',{n:v.n,x:r2(P.x),y:r2(P.y),d:P.dir,m:P.moving,b:v.bq,k:P.dead?v.why:0,a:+v.again});
   v.ev=v.ev.filter(e=>time-e.at<.7);
   tell('s',{n:v.n,c:r2(v.cd),r:+!!v.rush,o:v.out?v.out.w:null,sc:v.score,a:+v.again,
@@ -507,17 +522,48 @@ function vsSync(m){                         // 参加した人：主から届い
 }
 function vsEnd(){
   const v=VS,me=mine(),win=v.score[me]===2;mode='vsend';
+  if(v.view){const w=v.score[0]===2?0:1;show('売れた！',`${NAME[w]}の勝ち！\n${v.score[w]}勝${v.score[1-w]}敗`,'おわる',w?'hero2':'hero');return tune([523,523,523,659,784,659,784,1047],.15)}
   show(win?'売れた！':'お疲れピーポー…',`${v.score[me]}勝${v.score[1-me]}敗で、${win?`${NAME[me]}の勝ち！`:`${NAME[1-me]}の勝ち。\n次こそ売れよう！`}`,'もう一度対戦','me');
   tune(win?[523,523,523,659,784,659,784,1047]:[392,349,311,262],.15);
 }
 // 画面中央の文字
 function vsWords(vw,vh){
+  if(VS.view)return liveWords(vw,vh);
   const v=VS,z=Math.min(44,vw/11),big=(s,k=1)=>word(s,vw/2,vh/2-10,z*k);
   if(v.lag)word('相手の通信を待っています…',vw/2,vh-18,Math.min(18,vw/18));
   if(v.out)big(v.msg);
   else if(v.cd>0){word(`${v.score[0]+v.score[1]+1}本目`,vw/2,vh/2-z*2.1,z*.7);big(''+Math.min(3,Math.ceil(v.cd)),1.5);word(`あなたは ${NAME[mine()]}`,vw/2,vh/2+z*1.35,Math.min(20,vw/18))}
   else if(v.clock<.8)big('スタート！');
   else if(v.rush&&time-v.rush<2)big('ラストスパート！');
+}
+function liveWords(vw,vh){
+  const v=VS,z=vw/11,fell=v.fell&&time-v.fell.at<1.5;
+  if(v.lag)word('通信を待っています…',vw/2,vh-16,18);
+  if(v.out&&!fell)word(v.msg,vw/2,vh/2+z*.3,Math.min(z,vw/(v.msg.length+1)));
+  else if(fell){word('お疲れピーポー！',vw/2,vh/2,z*1.1);word(NAME[v.fell.who],vw/2,vh/2+z*1.1,z*.55)}
+  else if(v.cd>0){
+    word(`${v.score[0]+v.score[1]+1}本目`,vw/2,vh/2-z*1.9,z*.7);word(NAME[0],vw/2,vh/2-z*.8,z*.62);word('VS',vw/2,vh/2-z*.1,z*.5);word(NAME[1],vw/2,vh/2+z*.65,z*.62);
+    word(''+Math.min(3,Math.ceil(v.cd)),vw/2,vh/2+z*2.2,z*1.4);
+  }else if(v.clock<.8)word('スタート！',vw/2,vh/2+z*.3,z*1.2);
+  else if(v.rush&&time-v.rush<2)word('ラストスパート！',vw/2,vh/2+z*.3,z);
+}
+// 大画面（観戦だけ）：部屋の主の状況と、2Pの動きを受け取って映す
+function hearLive(m){
+  const v=VS;
+  if(m.t==='round'&&(!v.opp||v.opp===m.f)){
+    v.opp=m.f;v.guest=m.g;v.rx=performance.now();if(m.n===v.n)return;
+    vsEnter(m);Object.assign(P,{rx:P.x,ry:P.y});v.fell=null;
+  }else if(m.t==='p'&&m.f===v.guest&&m.n===v.n&&mode==='vs'){
+    Object.assign(P,{rx:m.x,ry:m.y,dir:m.d,moving:m.m});if(m.k!==0&&!P.dead)vsDie(P,m.k);
+  }else if(m.f===v.opp){
+    v.rx=performance.now();
+    if(m.t==='bye')liveWait('対戦が終わりました。\n次の対戦は、新しい合言葉で映してください。');
+    if(m.t==='s')m.n===v.n?vsSync(m):tell('watch');
+  }
+}
+function liveWait(msg){
+  VS.opp='';VS.n=0;mode='lobby';document.body.classList.remove('vs');document.body.classList.add('live');$('pause').textContent='おわる';
+  show('まもなく開演',msg,'おわる','hero');
 }
 const newCode=()=>''+(1000+Math.floor(Math.random()*9000));
 function lobby(msg){                        // 部屋を作るか、合言葉で入るかを選ぶ画面
@@ -527,6 +573,13 @@ function room(){
   mode='lobby';show(VS.code,'この合言葉を相手に伝えてください。\n相手はモチダ・ポ・ソフィーで登場します。','やめる','hero');$('sh').hidden=false;$('sh').textContent='招待リンクを送る';
 }
 $('vs').onclick=()=>{wake();window.claude?(show('2人で対戦','対戦は、公開しているURLのほうで遊べます。','1人で遊ぶ','hero'),$('vs').hidden=true):lobby()};
+$('lv').onclick=()=>{show('大画面に映す','このパソコンに、迷路全体と2人の対戦を映します。\n部屋を作った人のスマホに出た合言葉を入れてください。','もどる');$('lf').hidden=false;$('lcode').value='';$('lcode').focus()};
+$('lf').onsubmit=e=>{
+  e.preventDefault();const c=num4($('lcode').value);if(!c){$('op').textContent='合言葉は4けたの数字です。';return}
+  $('lcode').blur();document.documentElement.requestFullscreen?.().catch(()=>{});
+  $('l1').src=$('makio').src;$('l3').src=$('sophie').src;open2p(false,c,true);liveWait('2人のスマホがつながると、ここに映ります。');
+};
+const num4=s=>{const c=s.replace(/[０-９]/g,d=>String.fromCharCode(d.charCodeAt(0)-65248)).trim();return/^\d{4}$/.test(c)?c:''};
 $('mk').onclick=()=>{open2p(true,newCode());room()};
 $('jn').onsubmit=e=>{
   e.preventDefault();const c=$('code').value.replace(/[０-９]/g,d=>String.fromCharCode(d.charCodeAt(0)-65248)).trim();
@@ -537,7 +590,7 @@ $('sh').onclick=async()=>{
   const url=location.origin+location.pathname+'?room='+VS.code;
   try{if(navigator.share)await navigator.share({title:'売れるまで迷路',text:`まきしまきおで対戦しよう！ 合言葉は ${VS.code}`,url});else{await navigator.clipboard.writeText(url);$('sh').textContent='リンクをコピーしました'}}catch{}
 };
-addEventListener('pagehide',()=>{if(VS?.opp)tell('bye')});
+addEventListener('pagehide',()=>{if(VS?.opp&&!VS.view)tell('bye')});
 
 // ===== 絵 =====
 const makio=new Image();makio.onload=()=>{if(mode==='title')portrait('hero')};makio.src=$('makio').src;
@@ -656,13 +709,14 @@ function draw(){
     if(flames.has(k+W))g.fillRect((x+.5)*U-e,(y+.5)*U,e*2,U);
   }
   for(const m of mobs)at(m.x,m.y,()=>foe(m.id,m.dir,m.ph,m.no||1));
-  if(VS&&Q){const o=1-mine();if(!Q.dead)at(Q.x,Q.y,()=>{hero(Q.dir,Q.moving,bombs.filter(b=>b.o===o).length<Q.max,o?sophie:makio);word(NAME[o],0,31,11)})}
-  if(!P.dead)at(P.x,P.y,()=>{if(P.safe>0&&mode==='play'&&time*8%2>1.2)g.globalAlpha=.45;hero(P.dir,P.moving,VS?bombs.filter(b=>b.o===mine()).length<P.max:bombs.length<P.max,VS&&mine()?sophie:makio);if(VS)word('あなた',0,-41,11)});  // 無敵中は点滅
+  if(VS&&Q){const o=1-mine();if(!Q.dead)at(Q.x,Q.y,()=>{hero(Q.dir,Q.moving,bombs.filter(b=>b.o===o).length<Q.max,o?sophie:makio);word(NAME[o],0,31,VS.view?13:11)})}
+  if(!P.dead)at(P.x,P.y,()=>{if(P.safe>0&&mode==='play'&&time*8%2>1.2)g.globalAlpha=.45;hero(P.dir,P.moving,VS?bombs.filter(b=>b.o===mine()).length<P.max:bombs.length<P.max,VS&&mine()?sophie:makio);if(VS)VS.view?word(NAME[1],0,31,13):word('あなた',0,-41,11)});  // 無敵中は点滅
   if(P.dead&&wait>1.2){const q=Math.sin((1.7-wait)*6.2);for(const[c,r]of[['#f0431f',46],['#ff9a1f',34],['#fff3b0',20]])ov((P.x+.5)*U,(P.y+.5)*U,r*Math.max(0,q),r*Math.max(0,q),c)}
   for(const b of bits){const r=b.r*Math.min(1,b.t*3);ov((b.x+.5)*U,(b.y+.5)*U,r,r,b.c)}
   // スポットライト
+  if(!VS?.view){
   const lx=(P.x+.5)*U,ly=(P.y+.5)*U,q=g.createRadialGradient(lx,ly,U*2.6,lx,ly,U*6);
-  q.addColorStop(0,'#1a060a00');q.addColorStop(1,'rgba(26,6,10,'+S.dark+')');g.fillStyle=q;g.fillRect(cam.x*U-20,cam.y*U-20,vw+40,vh+40);
+  q.addColorStop(0,'#1a060a00');q.addColorStop(1,'rgba(26,6,10,'+S.dark+')');g.fillStyle=q;g.fillRect(cam.x*U-20,cam.y*U-20,vw+40,vh+40);}
   if(!VS&&goal.x>cam.x-1&&goal.x<cam.x+viewW&&goal.y>cam.y-1&&goal.y<cam.y+viewH)word('ゴール',(goal.x+.5)*U,(goal.y+1)*U+10,12);
   for(const t of texts){
     if(VS&&(t.x<cam.x-1||t.x>cam.x+viewW||t.y<cam.y-1.5||t.y>cam.y+viewH+.5))continue;   // 相手側で出た文字は、見えている時だけ
@@ -671,7 +725,7 @@ function draw(){
   }
   g.restore();
   // 歩いた所だけ描かれる地図
-  if(mode==='play'||mode==='clear'||mode==='vs'){
+  if(mode==='play'||mode==='clear'||mode==='vs'&&!VS.view){
     const c=Math.min(4.5,vw*.24/W),mw=W*c,mh=H*c,right=!((P.x-cam.x)*U>vw-mw-70&&(P.y-cam.y)*U<mh+60);
     g.save();g.translate(right?vw-mw-10:10,10);rr(-4,-4,mw+8,mh+8,5,'#2a0d12e6');
     for(const k of seen)if(map[k]!==1){g.fillStyle=map[k]?'#3f9fd0':'#e2b074';g.fillRect(k%W*c,(k/W|0)*c,c+.2,c+.2)}
@@ -717,7 +771,7 @@ function venues(now){
 function show(h,p,b,who,road){
   $('road').hidden=!road;if(road)venues(road);
   $('oh').textContent=h;$('op').textContent=p;$('go').textContent=b;$('over').hidden=false;$('pic').hidden=!who;
-  $('lob').hidden=$('sh').hidden=true;$('vs').hidden=mode!=='title'&&mode!=='end'||resumed;
+  $('lob').hidden=$('sh').hidden=$('lf').hidden=true;$('vs').hidden=mode!=='title'&&mode!=='end'||resumed;
   if(who)portrait(who);
 }
 function portrait(who){
@@ -729,6 +783,7 @@ function go(){
   wake();tune([523,659,784],.09);
   $('go').blur();
   if(mode==='lobby')return VS?leave():title();
+  if(mode==='vsend'&&VS.view)return leave();
   if(mode==='vsend'){VS.again=true;VS.tx=0;$('op').textContent='相手の返事を待っています…';return}
   if(mode==='end'||mode==='title'&&!resumed){newGame();intro();return}
   if(mode==='title'){resumed=false;intro(results.at(-1));return}
@@ -739,7 +794,7 @@ function pause(){
   else if(mode==='pause')go();
 }
 $('go').onclick=go;
-$('pause').onclick=e=>{if(mode==='vs'||mode==='vsend')leave();else pause();e.currentTarget.blur()};
+$('pause').onclick=e=>{if(mode==='vs'||mode==='vsend'||VS?.view)leave();else pause();e.currentTarget.blur()};
 $('snd').onclick=e=>{sound=!sound;if(sound)tune([659,880],.09);e.currentTarget.textContent=sound?'音 オン':'音 オフ';e.currentTarget.setAttribute('aria-pressed',sound);e.currentTarget.blur()};
 const KEY={ArrowUp:0,KeyW:0,ArrowDown:1,KeyS:1,ArrowLeft:2,KeyA:2,ArrowRight:3,KeyD:3};
 addEventListener('keydown',e=>{
@@ -770,9 +825,10 @@ addEventListener('contextmenu',e=>e.preventDefault());
 
 function fit(){                             // 画面の形に合わせて、見える範囲を決める
   const m=document.querySelector('main'),aw=Math.max(200,m.clientWidth-16),ah=Math.max(160,m.clientHeight-26);
-  const t=Math.max(30,Math.min(64,Math.min(aw,ah)/9)),d=Math.min(devicePixelRatio||1,2),w=Math.min(aw,W*t,t*17),h=Math.min(ah,H*t);
+  let t=Math.max(30,Math.min(64,Math.min(aw,ah)/9)),w=Math.min(aw,W*t,t*17),h=Math.min(ah,H*t);
+  if(VS?.view&&VS.n){t=Math.min(aw/W,ah/H);w=W*t;h=H*t}        // 大画面は迷路全体
   viewW=w/t;viewH=h/t;cv.style.width=w+'px';cv.style.height=h+'px';
-  const pw=Math.round(w*d),ph=Math.round(h*d);if(cv.width!==pw||cv.height!==ph){cv.width=pw;cv.height=ph}
+  const d=Math.min(devicePixelRatio||1,2),pw=Math.round(w*d),ph=Math.round(h*d);if(cv.width!==pw||cv.height!==ph){cv.width=pw;cv.height=ph}
 }
 const ro=new ResizeObserver(fit);ro.observe(document.querySelector('main'));
 
@@ -788,7 +844,7 @@ function start(d){
   const rm=new URLSearchParams(location.search).get('room');if(/^\d{4}$/.test(rm||'')){lobby('招待が届いています。\n「入る」を押すと対戦が始まります。');$('code').value=rm}
   requestAnimationFrame(loop);
   // 絵の中で使う文字を先に読み込む
-  const used=JSON.stringify([FOE,STAGES,SKILL])+'置数威力弾速クリアアップゴール!?！/〜人0123456789万台目完済支払ネタ爆笑範囲冊開売進出自なんでやねどいもうええわ知らけ帳足速度ローンお疲れピーポーまきマッチョあなた相手引き分本とられスタトラパ通信を待ってい5モチダ・ポソフィーはしまきお';
+  const used=JSON.stringify([FOE,STAGES,SKILL])+'置数威力弾速クリアアップゴール!?！/〜人0123456789万台目完済支払ネタ爆笑範囲冊開売進出自なんでやねどいもうええわ知らけ帳足速度ローンお疲れピーポーまきマッチョあなた相手引き分本とられスタトラパ通信を待ってい5モチダ・ポソフィーはしまきおVS';
   document.fonts?.load('20px "Dela Gothic One"',used).catch(()=>{}).then(()=>{if(mode==='title')show($('oh').textContent,$('op').textContent,$('go').textContent,'hero')});
 }
 const hot=window.claude?.hot;
